@@ -197,9 +197,9 @@ trait HasCompanies
             return false;
         }
 
-        if ($this->currentAccessToken() !== null &&
-            ! $this->tokenCan($permission) &&
-            in_array(HasApiTokens::class, class_uses_recursive($this), true)) {
+        if (in_array(HasApiTokens::class, class_uses_recursive($this), true) &&
+            $this->currentAccessToken() !== null &&
+            ! $this->tokenCan($permission)) {
             return false;
         }
 
