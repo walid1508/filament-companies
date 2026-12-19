@@ -16,7 +16,7 @@ trait HasCompanies
      */
     public function isCurrentCompany(mixed $company): bool
     {
-        return $company->id === $this->currentCompany->id;
+        return $company !== null && $company->id === $this->currentCompany?->id;
     }
 
     /**
@@ -25,7 +25,9 @@ trait HasCompanies
     public function currentCompany(): BelongsTo
     {
         if ($this->current_company_id === null && $this->id) {
-            $this->switchCompany($this->personalCompany());
+            if ($primaryCompany = $this->primaryCompany()) {
+                $this->switchCompany($primaryCompany);
+            }
         }
 
         return $this->belongsTo(FilamentCompanies::companyModel(), 'current_company_id');
@@ -195,9 +197,9 @@ trait HasCompanies
             return false;
         }
 
-        if ($this->currentAccessToken() !== null &&
-            ! $this->tokenCan($permission) &&
-            in_array(HasApiTokens::class, class_uses_recursive($this), true)) {
+        if (in_array(HasApiTokens::class, class_uses_recursive($this), true) &&
+            $this->currentAccessToken() !== null &&
+            ! $this->tokenCan($permission)) {
             return false;
         }
 
